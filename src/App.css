@@ -1,0 +1,308 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #1e293b;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 24px;
+}
+
+.hero {
+  background: #183b56;
+  color: white;
+  padding: 40px 28px;
+  border-radius: 18px;
+  margin-bottom: 28px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  margin: 8px 0;
+}
+
+.eyebrow {
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.form-section,
+.items-section {
+  background: white;
+  padding: 26px;
+  border-radius: 16px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 18px #0f172a0d;
+}
+
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  background: #0f766e;
+  color: white;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #115e59;
+}
+
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.item-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+
+.item-card h3 {
+  margin-bottom: 8px;
+}
+
+.item-type {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.item-type.lost {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.item-type.found {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.item-card small {
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 14px;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+}
+.search-filter {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.search-filter input,
+.search-filter select {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .search-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-actions,
+.item-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.form-actions button,
+.item-actions button {
+  cursor: pointer;
+}
+
+.item-actions button {
+  flex: 1;
+}
+
+.cancel-button {
+  background: #e5e7eb;
+  color: #222;
+}
+
+.edit-button {
+  background: #2563eb;
+  color: white;
+}
+
+.delete-button {
+  background: #dc2626;
+  color: white;
+}
+
+.form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Login and Signup Page */
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: #f3f5ff;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 35px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+  text-align: center;
+  color: #303f75;
+  margin: 10px 0;
+}
+
+.auth-card .eyebrow {
+  text-align: center;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.auth-card h2 {
+  text-align: center;
+  margin: 25px 0;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.auth-tabs button {
+  flex: 1;
+  background: #e9eaf5;
+  color: #303f75;
+}
+
+.auth-tabs button.active-tab {
+  background: #303f75;
+  color: white;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.auth-card form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.auth-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+}
+
+.auth-card form > button {
+  width: 100%;
+  margin-top: 10px;
+  background: #303f75;
+  color: white;
+}
+
+.auth-message {
+  text-align: center;
+  color: #303f75;
+  margin-top: 15px;
+}
+
+.auth-footer {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+.welcome-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.welcome-bar button {
+  background: #303f75;
+  color: white;
+}
+
