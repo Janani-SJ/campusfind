@@ -5,14 +5,39 @@ const cors = require('cors');
 require('dotenv').config();
 
 const Item = require('./models/Item');
-
-const app = express();
 const User = require('./models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+const app = express();
+
+// Middleware
 app.use(cors());
 app.use(express.json());
+
+// JWT Authentication Middleware
+function verifyToken(req, res, next) {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        message: 'Please login to access this resource'
+      });
+    }
+
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.userId = decoded.userId;
+    next();
+
+  } catch (error) {
+    return res.status(401).json({
+      message: 'Invalid or expired token. Please login again.'
+    });
+  }
+}
 
 // User Signup
 app.post('/api/auth/signup', async (req, res) => {
@@ -31,8 +56,10 @@ app.post('/api/auth/signup', async (req, res) => {
       });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
     const existingUser = await User.findOne({
-      email: email.toLowerCase().trim()
+      email: normalizedEmail
     });
 
     if (existingUser) {
@@ -45,7 +72,7 @@ app.post('/api/auth/signup', async (req, res) => {
 
     const user = await User.create({
       name,
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
       password: hashedPassword
     });
 
@@ -57,17 +84,21 @@ app.post('/api/auth/signup', async (req, res) => {
         email: user.email
       }
     });
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
+
 // User Login
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' });
+      return res.status(400).json({
+        message: 'Email and password are required'
+      });
     }
 
     const user = await User.findOne({
@@ -75,13 +106,20 @@ app.post('/api/auth/login', async (req, res) => {
     });
 
     if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+      return res.status(401).json({
+        message: 'Invalid email or password'
+      });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isPasswordValid) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+      return res.status(401).json({
+        message: 'Invalid email or password'
+      });
     }
 
     const token = jwt.sign(
@@ -115,6 +153,7 @@ app.get('/api/items', verifyToken, async (req, res) => {
   try {
     const items = await Item.find().sort({ createdAt: -1 });
     res.status(200).json(items);
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -123,21 +162,37 @@ app.get('/api/items', verifyToken, async (req, res) => {
 // Add a new item
 app.post('/api/items', verifyToken, async (req, res) => {
   try {
-    const newItem = new Item(req.body);
-    const savedItem = await newItem.save();
+    const newItem = new Item({
+      ...req.body,
+      userId: req.userId
+    });
 
+    const savedItem = await newItem.save();
     res.status(201).json(savedItem);
+
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-// Edit an existing item
-app.put('/api/items/:id',verifyToken,async (req, res) => {
+// Edit only your own item
+app.put('/api/items/:id', verifyToken, async (req, res) => {
   try {
-    const updatedItem = await Item.findByIdAndUpdate(
-      req.params.id,
-      req.body,
+    const updatedItem = await Item.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        userId: req.userId
+      },
+      {
+        $set: {
+          itemName: req.body.itemName,
+          description: req.body.description,
+          category: req.body.category,
+          type: req.body.type,
+          location: req.body.location,
+          contact: req.body.contact
+        }
+      },
       {
         new: true,
         runValidators: true
@@ -145,33 +200,36 @@ app.put('/api/items/:id',verifyToken,async (req, res) => {
     );
 
     if (!updatedItem) {
-      return res.status(404).json({
-        message: 'Item not found'
+      return res.status(403).json({
+        message: 'You can only edit your own reports'
       });
     }
 
     res.status(200).json(updatedItem);
+
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 });
 
-// Delete an item
+// Delete only your own item
 app.delete('/api/items/:id', verifyToken, async (req, res) => {
   try {
-    const deletedItem = await Item.findByIdAndDelete(
-      req.params.id
-    );
+    const deletedItem = await Item.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.userId
+    });
 
     if (!deletedItem) {
-      return res.status(404).json({
-        message: 'Item not found'
+      return res.status(403).json({
+        message: 'You can only delete your own reports'
       });
     }
 
     res.status(200).json({
       message: 'Item deleted successfully'
     });
+
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -180,6 +238,14 @@ app.delete('/api/items/:id', verifyToken, async (req, res) => {
 // Connect to MongoDB and start server
 async function startServer() {
   try {
+    if (!process.env.MONGO_URI) {
+      throw new Error('MONGO_URI is missing in .env');
+    }
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is missing in .env');
+    }
+
     await mongoose.connect(process.env.MONGO_URI);
 
     console.log('MongoDB connected successfully!');
@@ -189,40 +255,10 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
+
   } catch (error) {
-    console.error(
-      'MongoDB connection failed:',
-      error.message
-    );
+    console.error('MongoDB connection failed:', error.message);
   }
 }
 
 startServer();
-app.use(cors());
-app.use(express.json());
-
-// JWT Authentication Middleware
-function verifyToken(req, res, next) {
-  try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        message: 'Please login to access this resource'
-      });
-    }
-
-    const token = authHeader.split(' ')[1];
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.userId = decoded.userId;
-
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      message: 'Invalid or expired token. Please login again.'
-    });
-  }
-}
-

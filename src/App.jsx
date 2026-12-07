@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import './App.css';
 
@@ -530,23 +529,25 @@ function App() {
                   {new Date(item.createdAt).toLocaleString()}
                 </small>
 
-                <div className="item-actions">
-                  <button
-                    type="button"
-                    className="edit-button"
-                    onClick={() => handleEdit(item)}
-                  >
-                    Edit
-                  </button>
+                {String(item.userId) === String(user?._id || user?.id) && (
+                  <div className="item-actions">
+                    <button
+                      type="button"
+                      className="edit-button"
+                      onClick={() => handleEdit(item)}
+                    >
+                      Edit
+                    </button>
 
-                  <button
-                    type="button"
-                    className="delete-button"
-                    onClick={() => handleDelete(item._id)}
-                  >
-                    Delete
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => handleDelete(item._id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
               </article>
             ))}
           </div>

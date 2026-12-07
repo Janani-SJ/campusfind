@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const itemSchema = new mongoose.Schema(
@@ -27,6 +26,11 @@ const itemSchema = new mongoose.Schema(
     },
     contact: {
       type: String,
+      required: true
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
       required: true
     }
   },
